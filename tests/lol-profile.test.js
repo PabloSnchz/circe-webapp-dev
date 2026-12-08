@@ -113,5 +113,20 @@ ok(html.indexOf('favicon.svg') > 0, 'index.html declara su favicon');
 ok(fs.existsSync(path.join(ROOT, 'favicon.svg')), 'el favicon existe en el repo');
 ok(!/router\.js/.test(html), 'index.html no arrastra código ajeno');
 
+console.log('\n[9] historial: tarjetas de partida');
+var partida = { champion: 'Ahri', role: 'MID', result: 'W', kills: 9, deaths: 2, assists: 11, cs: 210, duration: 1800, playedAt: new Date(0).toISOString() };
+var una = LOL.matchCard(partida, '14.24.1', 0, 210);
+ok(una.indexOf('lol-match-card') > 0, 'renderiza una tarjeta por partida');
+ok(una.indexOf('data-analyze="0"') > 0, 'conserva data-analyze para enviar al coach');
+ok(una.indexOf('is-win') > 0 && una.indexOf('Victoria') > 0, 'resultado victoria con color');
+var perdida = LOL.matchCard(Object.assign({}, partida, { result: 'L' }), '14.24.1', 0, 210);
+ok(perdida.indexOf('is-loss') > 0 && perdida.indexOf('Derrota') > 0, 'resultado derrota con color');
+ok(una.indexOf('9/2/11') > 0, 'muestra el KDA de la partida');
+ok(una.indexOf('lol-card__bar') > 0, 'incluye la barra de la partida');
+ok(una.indexOf('lol-card__champ') > 0, 'campeón grande en la tarjeta');
+var todo = LOL.matchRows([partida, partida], '14.24.1');
+ok(todo.indexOf('<ol') < 0, 'ya no es lista ordenada');
+ok(todo.indexOf('<article') > 0, 'renderiza artículos de tarjeta');
+
 console.log('\n' + pass + ' pass / ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

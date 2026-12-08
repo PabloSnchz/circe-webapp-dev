@@ -415,19 +415,38 @@
     }).join('') + '</div>';
   }
 
+  function matchCard(m, version, index, scale) {
+    var win = m.result === 'W';
+    var csPct = scale ? Math.round((Number(m.cs || 0) / scale) * 100) : 0;
+    return '' +
+      '<article class="lol-match-card lol-match ' + (win ? 'is-win' : 'is-loss') + '" data-analyze="' + index + '" title="Analizar esta partida">' +
+        '<img class="lol-card__icon" src="' + championIcon(m.champion, version) + '" alt="' + escapeHtml(m.champion) + '" loading="lazy" onerror="this.classList.add(\'is-broken\')">' +
+        '<div class="lol-card__main">' +
+          '<h4 class="lol-card__champ">' + escapeHtml(m.champion) + '<span class="lol-card__role">· ' + escapeHtml(m.role) + '</span></h4>' +
+          '<span class="lol-card__result ' + (win ? 'is-win' : 'is-loss') + '">' + (win ? 'Victoria' : 'Derrota') + '</span>' +
+        '</div>' +
+        '<div class="lol-card__stats">' +
+          '<strong class="lol-card__kda">' + m.kills + '/' + m.deaths + '/' + m.assists + '</strong>' +
+          '<span class="lol-card__cs">' + m.cs + ' CS</span>' +
+          '<span class="lol-card__when">' + duration(m.duration) + ' · ' + escapeHtml(timeAgo(m.playedAt)) + '</span>' +
+        '</div>' +
+        '<div class="lol-card__foot">' +
+          '<span class="lol-card__label">CS</span>' +
+          '<div class="lol-card__bar"><span class="lol-card__fill" style="width:' + csPct + '%"></span></div>' +
+        '</div>' +
+      '</article>';
+  }
+
   function matchRows(matches, version) {
     if (!matches.length) return '<p class="lol-empty-inline">Todavía no hay partidas.</p>';
-    return '<ol class="lol-matches">' + matches.map(function (m, index) {
-      var win = m.result === 'W';
-      return '' +
-        '<li class="lol-match ' + (win ? 'is-win' : 'is-loss') + '" data-analyze="' + index + '" title="Analizar esta partida">' +
-          '<img class="lol-match__icon" src="' + championIcon(m.champion, version) + '" alt="" loading="lazy" onerror="this.classList.add(\'is-broken\')">' +
-          '<div class="lol-match__champ"><strong>' + escapeHtml(m.champion) + '</strong><span>' + escapeHtml(m.role) + '</span></div>' +
-          '<div class="lol-match__result">' + (win ? 'Victoria' : 'Derrota') + '</div>' +
-          '<div class="lol-match__kda">' + m.kills + '/' + m.deaths + '/' + m.assists + '</div>' +
-          '<div class="lol-match__meta"><span>' + m.cs + ' CS</span><span>' + duration(m.duration) + '</span><span>' + escapeHtml(timeAgo(m.playedAt)) + '</span></div>' +
-        '</li>';
-    }).join('') + '</ol>';
+    var maxCs = 1;
+    matches.forEach(function (m) {
+      var c = Number(m.cs || 0);
+      if (c > maxCs) maxCs = c;
+    });
+    return '<div class="lol-match-cards" aria-label="Historial de partidas">' +
+      matches.map(function (m, index) { return matchCard(m, version, index, maxCs); }).join('') +
+      '</div>';
   }
 
   function summaryCards(profile) {
@@ -716,6 +735,8 @@
     profileIcon: profileIcon,
     tierColor: tierColor,
     escapeHtml: escapeHtml,
+    matchCard: matchCard,
+    matchRows: matchRows,
     REGIONS: REGIONS,
     FALLBACK_VERSION: FALLBACK_VERSION
   };
