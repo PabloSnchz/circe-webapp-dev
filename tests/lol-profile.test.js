@@ -128,5 +128,41 @@ var todo = LOL.matchRows([partida, partida], '14.24.1');
 ok(todo.indexOf('<ol') < 0, 'ya no es lista ordenada');
 ok(todo.indexOf('<article') > 0, 'renderiza artículos de tarjeta');
 
+console.log('\n[10] emblema de rango');
+ok(typeof LOL.rankEmblem === 'function', 'rankEmblem está expuesto');
+var oro = LOL.rankEmblem({ tier: 'GOLD', division: 'II', lp: 56 }, '14.24.1');
+ok(oro.indexOf('lol-rank') > 0, 'renderiza el bloque de rango');
+ok(oro.indexOf('--rank-color:#e0b64f') > 0, 'mantiene el color del tier');
+ok(oro.indexOf('GOLD II') > 0, 'muestra tier y división');
+ok(oro.indexOf('56 LP') > 0, 'muestra los LP');
+ok(oro.indexOf('<img class="lol-rank__emblem"') > 0, 'el emblema es una imagen, no la inicial');
+ok(oro.indexOf('ddragon.leagueoflegends.com/cdn/14.24.1/img/ranked-emblem/gold.png') > 0, 'imagen del emblema desde Data Dragon');
+ok(oro.indexOf('alt="Emblema GOLD"') > 0, 'texto alternativo con el nombre del tier');
+ok(oro.indexOf('onerror=') > 0, 'si la imagen falta no se rompe la ficha');
+ok(oro.indexOf('lol-rank__gem') < 0, 'ya no renderiza la inicial del tier');
+var sinRango = LOL.rankEmblem({ tier: 'UNRANKED', division: '', lp: 0 }, '14.24.1');
+ok(sinRango.indexOf('ranked-emblem/unranked.png') > 0, 'emblema para sin rango');
+ok(sinRango.indexOf('UNRANKED') > 0, 'muestra el tier sin rango');
+ok(sinRango.indexOf('0 LP') > 0, 'muestra LP cero');
+
+console.log('\n[11] hero: buscador como portada');
+var perfil = {
+  summoner: { name: 'Katarina', tag: 'LAS', level: 40, region: 'LAS', iconId: 29 },
+  rank: { tier: 'PLATINUM', division: 'IV', lp: 74, wins: 10, losses: 8 },
+  matches: [{ champion: 'Ahri', role: 'MID', result: 'W', kills: 5, deaths: 3, assists: 7, cs: 180, duration: 1500 }],
+  demo: true
+};
+var st = { lastKey: 'Katarina#LAS', proxy: '', region: 'LAS' };
+var h = LOL.hero(perfil, '14.24.1', st);
+ok(h.indexOf('data-lol="form"') > 0, 'el buscador se renderiza dentro del hero');
+ok(h.indexOf('data-lol="form"') < h.indexOf('lol-hero__avatar'), 'el buscador va arriba del avatar');
+ok(h.indexOf('lol-rank__emblem') > 0, 'el rango muestra el emblema de imagen');
+ok(h.indexOf('ddragon.leagueoflegends.com') > 0, 'imagen del emblema desde Data Dragon');
+ok(h.indexOf('value="Katarina#LAS"') > 0, 'conserva el valor del buscador');
+ok(h.indexOf('lol-search__hint') > 0, 'la pista del buscador acompaña al form');
+var vacio = LOL.hero(null, '14.24.1', st);
+ok(vacio.indexOf('data-lol="form"') > 0, 'sin perfil, el hero sigue mostrando el buscador');
+ok(vacio.indexOf('lol-hero__avatar') < 0, 'sin perfil no hay avatar');
+
 console.log('\n' + pass + ' pass / ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);

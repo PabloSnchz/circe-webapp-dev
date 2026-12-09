@@ -360,17 +360,19 @@
     try { window.localStorage.setItem(key, value); } catch (e) { /* modo privado */ }
   }
 
-  function initialsOf(tier) {
-    var text = String(tier || '?');
-    return text.slice(0, 1).toUpperCase();
+  function rankEmblemImage(tier, version) {
+    // Emblema de rango del CDN de Data Dragon. Si la imagen no existe,
+    // onerror la oculta y el rango (tier, división y LP con su color)
+    // sigue visible: una imagen que no carga nunca rompe la ficha.
+    return DDRAGON + '/cdn/' + (version || FALLBACK_VERSION) + '/img/ranked-emblem/' + String(tier || '').toLowerCase() + '.png';
   }
 
-  function rankEmblem(rank) {
+  function rankEmblem(rank, version) {
     var color = tierColor(rank.tier);
     var division = rank.division ? ' ' + escapeHtml(rank.division) : '';
     return '' +
       '<div class="lol-rank" style="--rank-color:' + color + '">' +
-        '<span class="lol-rank__gem" aria-hidden="true">' + escapeHtml(initialsOf(rank.tier)) + '</span>' +
+        '<img class="lol-rank__emblem" src="' + rankEmblemImage(rank.tier, version) + '" alt="Emblema ' + escapeHtml(rank.tier) + '" width="44" height="44" onerror="this.classList.add(\'is-broken\')" aria-hidden="true">' +
         '<span class="lol-rank__tier">' + escapeHtml(rank.tier) + division + '</span>' +
         '<span class="lol-rank__lp">' + escapeHtml(rank.lp) + ' LP</span>' +
       '</div>';
@@ -466,32 +468,13 @@
       '</div>';
   }
 
-  function hero(profile, version) {
-    var main = championStats(profile.matches)[0];
-    var splash = main ? championSplash(main.champion) : '';
-    var style = splash ? ' style="--splash:url(\'' + splash.replace(/'/g, '%27') + '\')"' : '';
-    return '' +
-      '<section class="lol-hero' + (splash ? '' : ' lol-hero--noart') + '"' + style + '>' +
-        '<div class="lol-hero__art" aria-hidden="true"></div>' +
-        '<div class="lol-hero__body">' +
-          '<img class="lol-hero__avatar" src="' + profileIcon(profile.summoner.iconId, version) + '" alt="Icono de invocador" onerror="this.classList.add(\'is-broken\')">' +
-          '<div class="lol-hero__id">' +
-            '<h2 class="lol-hero__name">' + escapeHtml(profile.summoner.name) +
-              (profile.summoner.tag ? '<span class="lol-hero__tag">#' + escapeHtml(profile.summoner.tag) + '</span>' : '') +
-            '</h2>' +
-            '<p class="lol-hero__meta">' + (profile.summoner.level > 0 ? 'Nivel ' + profile.summoner.level + ' · ' : '') + escapeHtml(profile.summoner.region) +
-              (profile.demo ? ' · <span class="lol-demo">datos demo</span>' : '') +
-            '</p>' +
-          '</div>' +
-          rankEmblem(profile.rank) +
-        '</div>' +
-      '</section>';
-  }
-
-  function shell(state) {
+  function buscador(state) {
     var options = REGIONS.map(function (r) {
       return '<option value="' + r + '"' + (r === state.region ? ' selected' : '') + '>' + r + '</option>';
     }).join('');
+    var hint = state.proxy
+      ? 'Consultando el proxy configurado.'
+      : 'Modo demo: los datos son de ejemplo, no de Riot.';
     return '' +
       '<form class="lol-search" data-lol="form" novalidate>' +
         '<label class="lol-search__field">' +
@@ -504,7 +487,37 @@
         '</label>' +
         '<button class="lol-search__go" type="submit">Analizar</button>' +
       '</form>' +
-      '<p class="lol-search__hint" data-lol="hint">' + (state.proxy ? 'Consultando el proxy configurado.' : 'Modo demo: los datos son de ejemplo, no de Riot.') + '</p>' +
+      '<p class="lol-search__hint" data-lol="hint">' + hint + '</p>';
+  }
+
+  function hero(profile, version, state) {
+    var main = profile ? championStats(profile.matches)[0] : null;
+    var splash = main ? championSplash(main.champion) : '';
+    var style = splash ? ' style="--splash:url(\'' + splash.replace(/'/g, '%27') + '\')"' : '';
+    return '' +
+      '<section class="lol-hero' + (splash ? '' : ' lol-hero--noart') + '"' + style + '>' +
+        '<div class="lol-hero__art" aria-hidden="true"></div>' +
+        '<div class="lol-hero__body">' +
+          buscador(state) +
+          (profile
+            ? '' +
+              '<img class="lol-hero__avatar" src="' + profileIcon(profile.summoner.iconId, version) + '" alt="Icono de invocador" onerror="this.classList.add(\'is-broken\')">' +
+              '<div class="lol-hero__id">' +
+                '<h2 class="lol-hero__name">' + escapeHtml(profile.summoner.name) +
+                  (profile.summoner.tag ? '<span class="lol-hero__tag">#' + escapeHtml(profile.summoner.tag) + '</span>' : '') +
+                '</h2>' +
+                '<p class="lol-hero__meta">' + (profile.summoner.level > 0 ? 'Nivel ' + profile.summoner.level + ' · ' : '') + escapeHtml(profile.summoner.region) +
+                  (profile.demo ? ' · <span class="lol-demo">datos demo</span>' : '') +
+                '</p>' +
+              '</div>' +
+              rankEmblem(profile.rank, version)
+            : '') +
+        '</div>' +
+      '</section>';
+  }
+
+  function shell(state) {
+    return '' +
       '<details class="lol-proxy lol-proxy--config">' +
         '<summary class="lol-proxy__summary">Configuración del servicio</summary>' +
         '<form class="lol-proxy__form" data-lol="proxyForm">' +
@@ -533,13 +546,16 @@
       return '<div class="lol-error" role="alert"><strong>No se pudo cargar el perfil.</strong><p>' + escapeHtml(state.error) + '</p></div>';
     }
     if (!state.profile) {
-      return '<div class="lol-empty"><p>Escribí un invocador y presioná <b>Analizar</b>.</p><p class="lol-empty__sub">Ejemplo: <code>Katarina#LAS</code></p></div>';
+      return '' +
+        (state.notice ? '<p class="lol-notice" role="status">' + escapeHtml(state.notice) + '</p>' : '') +
+        hero(null, state.version, state) +
+        '<p class="lol-empty__sub">Ejemplo: <code>Katarina#LAS</code></p>';
     }
     var profile = state.profile;
     var results = profile.matches.map(function (m) { return m.result; });
     return '' +
       (state.notice ? '<p class="lol-notice" role="status">' + escapeHtml(state.notice) + '</p>' : '') +
-      hero(profile, state.version) +
+      hero(profile, state.version, state) +
       summaryCards(profile) +
       '<section class="lol-panel"><h3 class="lol-panel__title">Forma reciente</h3>' + formStrip(results) + '</section>' +
       '<div class="lol-grid">' +
@@ -734,6 +750,8 @@
     championSplash: championSplash,
     profileIcon: profileIcon,
     tierColor: tierColor,
+    rankEmblem: rankEmblem,
+    hero: hero,
     escapeHtml: escapeHtml,
     matchCard: matchCard,
     matchRows: matchRows,

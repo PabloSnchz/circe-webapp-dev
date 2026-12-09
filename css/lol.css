@@ -291,6 +291,11 @@ body {
   object-fit: cover;
 }
 
+.lol-hero__body .lol-search {
+  width: 100%;
+  margin: 0 0 10px;
+}
+
 .lol-hero__id { display: grid; gap: 2px; min-width: 0; }
 
 .lol-hero__name {
@@ -330,17 +335,14 @@ body {
   backdrop-filter: blur(6px);
 }
 
-.lol-rank__gem {
+.lol-rank__emblem {
   width: 44px;
   height: 44px;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: #06101c;
-  background: linear-gradient(160deg, var(--rank-color), rgba(255, 255, 255, 0.75));
-  clip-path: polygon(50% 0%, 100% 38%, 50% 100%, 0% 38%);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--rank-color) 55%, transparent);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--lol-bg-2);
+  border: 1px solid var(--lol-bd);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--rank-color) 45%, transparent);
 }
 
 .lol-rank__tier { font-size: 0.78rem; letter-spacing: 1.2px; color: var(--lol-tx-1); text-transform: uppercase; }
