@@ -119,6 +119,10 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 ok(html.indexOf('lol-core.js') > 0, 'index.html carga el motor');
 ok(html.indexOf('lol-ui.js') > 0, 'index.html carga la interfaz');
 ok(html.indexOf('data-tab="draft"') > 0, 'hay pestaña de draft');
+const ui = fs.readFileSync(path.join(ROOT, 'js/lol-ui.js'), 'utf8');
+ok(ui.indexOf('[data-progress="demo"]') > 0, 'la interfaz conecta el ejemplo de Progreso');
+const progreso = html.slice(html.indexOf('data-panel="progreso"'), html.indexOf('data-panel="analisis"'));
+ok(progreso.indexOf('data-progress="demo"') > 0, 'la pestaña Progreso ofrece «Cargar ejemplo»');
 
 console.log('\n' + pass + ' pass / ' + fail + ' FAIL');
 process.exit(fail ? 1 : 0);
