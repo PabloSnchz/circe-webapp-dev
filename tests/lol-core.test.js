@@ -58,6 +58,10 @@ const okDraft = core.analyzeDraft(core.demoDraft());
 ok(okDraft.counts.frontline >= 2, 'el draft demo tiene primera línea');
 ok(okDraft.winCondition.length > 10, 'devuelve condición de victoria');
 ok(okDraft.plan.length > 0, 'devuelve un plan');
+const vacio = core.analyzeDraft({ allies: [], enemies: [] });
+eq(vacio.empty, true, 'draft sin campeones marca empty');
+eq(vacio.findings.length, 0, 'draft vacío no genera alertas falsas');
+eq(vacio.counts.frontline, 0, 'conteos en cero para draft vacío');
 
 console.log('\n[3] coach post-partida');
 const analysis = core.analyzeMatch(core.demoMatch());

@@ -140,6 +140,10 @@
     var out = $('[data-draft="out"]');
     if (!out || !core) return;
     var result = core.analyzeDraft(draft);
+    if (result.empty) {
+      out.innerHTML = '<p class="lol-empty-inline">Seleccioná campeones para analizar el draft.</p>';
+      return;
+    }
     var c = result.counts;
     var findings = result.findings.length ? result.findings.map(function (f) {
       return '<li class="lol-finding lol-finding--' + f.level.toLowerCase() + '">' +

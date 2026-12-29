@@ -123,6 +123,7 @@
     var allies = (draft.allies || []).filter(Boolean).map(classify);
     var enemies = (draft.enemies || []).filter(Boolean).map(classify);
     var you = allies[0] || null;
+    var empty = allies.length === 0 && enemies.length === 0;
     var findings = [];
 
     function add(level, title, detail) { findings.push({ level: level, title: title, detail: detail }); }
@@ -168,7 +169,10 @@
       add('BAJO', 'Sugerencia de ítems', 'Contra una composición sin daño mágico, la armadura rinde más que la resistencia mágica.', '');
     }
 
+    if (empty) findings = [];
+
     return {
+      empty: empty,
       you: you,
       allies: allies,
       enemies: enemies,
